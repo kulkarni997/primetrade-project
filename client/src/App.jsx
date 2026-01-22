@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Login from './components/Login';
+import Home from './components/Home';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
 
@@ -34,25 +35,20 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/register" element={<Register />} />
-
         {/* Protected Dashboard Route */}
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <Dashboard onLogout={handleLogout} />
-            </ProtectedRoute>
-          } 
-        />
-
-        {/* Default Redirects */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<div className="p-10 text-center">404 - Not Found</div>} />
-      </Routes>
+        <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route 
+        path="/dashboard" 
+        element={
+          <ProtectedRoute>
+            <Dashboard onLogout={handleLogout}/>
+          </ProtectedRoute>
+        } 
+      />
+    </Routes>
     </div>
   );
 }

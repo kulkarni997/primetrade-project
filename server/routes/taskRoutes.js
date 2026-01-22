@@ -1,9 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { getTasks, createTask, deleteTask } = require('../controllers/taskController');
-const { protect } = require('../middleware/auth'); // Ensure you have this middleware
+const { createTask, getTasks, deleteTask } = require('../controllers/taskController');
+const { protect } = require('../middleware/auth'); // Gatekeeper middleware
 
-router.route('/').get(protect, getTasks).post(protect, createTask);
-router.route('/:id').delete(protect, deleteTask);
+// Use 'protect' on all these routes to ensure the user is logged in
+router.route('/')
+  .get(protect, getTasks)
+  .post(protect, createTask);
+
+router.route('/:id')
+  .delete(protect, deleteTask);
 
 module.exports = router;

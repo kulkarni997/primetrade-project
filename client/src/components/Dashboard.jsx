@@ -1,63 +1,104 @@
-import { useEffect, useState } from 'react';
-import API from '../api'; // Ensure you created the api.js utility earlier
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { UserPlus, User, Mail, Lock } from 'lucide-react'; // For professional icons
+import API from '../api';
 
-const Dashboard = ({ onLogout }) => {
-  const [tasks, setTasks] = useState([]);
-  const [title, setTitle] = useState('');
+const Register = () => {
+  const [formData, setFormData] = useState({ 
+    name: '', 
+    email: '', 
+    password: '' 
+  });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  // Fetching - Industry standard: handle side effects in useEffect
-  const fetchTasks = async () => {
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    
     try {
-      const { data } = await API.get('/tasks');
-      setTasks(data);
+      // Hits the POST /api/auth/register endpoint
+      await API.post('/auth/register', formData);
+      alert('Registration Successful! Redirecting to login...');
+      navigate('/login');
     } catch (err) {
-      console.error("Fetch failed", err);
+      // Displays server-side validation errors
+      alert(err.response?.data?.message || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => { fetchTasks(); }, []);
-
-  // Create operation
-  const addTask = async (e) => {
-    e.preventDefault();
-    await API.post('/tasks', { title });
-    setTitle('');
-    fetchTasks();
-  };
-
-  // Delete operation
-  const deleteTask = async (id) => {
-    await API.delete(`/tasks/${id}`);
-    fetchTasks();
-  };
-
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">My Tasks</h1>
-        <button onClick={onLogout} className="bg-red-500 text-white px-4 py-2 rounded">Logout</button>
-      </div>
-
-      <form onSubmit={addTask} className="mb-8 flex gap-2">
-        <input 
-          value={title} 
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="New Task Title" 
-          className="flex-1 p-2 border rounded shadow-sm"
-        />
-        <button className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Add</button>
-      </form>
-
-      <div className="grid gap-4">
-        {tasks.map(task => (
-          <div key={task._id} className="bg-white p-4 rounded shadow flex justify-between items-center">
-            <span className="text-lg">{task.title}</span>
-            <button onClick={() => deleteTask(task._id)} className="text-red-600 hover:underline">Delete</button>
+    <div className="flex justify-center items-center min-h-screen bg-gray-50 px-4">
+      <form 
+        onSubmit={handleRegister} 
+        className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md border border-gray-100"
+      >
+        <div className="flex flex-col items-center mb-8">
+          <div className="bg-blue-100 p-3 rounded-full mb-4">
+            <UserPlus className="text-blue-600" size={32} />
           </div>
-        ))}
-      </div>
+          <h2 className="text-3xl font-extrabold text-gray-900">Create Account</h2>
+          <p className="text-gray-500 mt-2">Join PrimeTrade.ai today</p>
+        </div>
+
+        <div className="space-y-5">
+          {/* Name Input */}
+          <div className="relative">
+            <User className="absolute left-3 top-3 text-gray-400" size={20} />
+            <input 
+              type="text" 
+              placeholder="Full Name" 
+              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+              onChange={(e) => setFormData({...formData, name: e.target.value})} 
+              required 
+            />
+          </div>
+
+          {/* Email Input */}
+          <div className="relative">
+            <Mail className="absolute left-3 top-3 text-gray-400" size={20} />
+            <input 
+              type="email" 
+              placeholder="Email Address" 
+              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+              onChange={(e) => setFormData({...formData, email: e.target.value})} 
+              required 
+            />
+          </div>
+
+          {/* Password Input */}
+          <div className="relative">
+            <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
+            <input 
+              type="password" 
+              placeholder="Password" 
+              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+              onChange={(e) => setFormData({...formData, password: e.target.value})} 
+              required 
+            />
+          </div>
+
+          <button 
+            disabled={loading}
+            className={`w-full py-3 rounded-xl font-bold text-white shadow-lg transition duration-200 ${
+              loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-200'
+            }`}
+          >
+            {loading ? 'Creating Account...' : 'Sign Up'}
+          </button>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-gray-100 text-center text-gray-600">
+          Already have an account? {' '}
+          <Link to="/login" className="text-blue-600 font-bold hover:underline">
+            Login
+          </Link>
+        </div>
+      </form>
     </div>
   );
 };
 
-export default Dashboard;
+export default Register;
