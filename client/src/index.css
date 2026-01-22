@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Global resets for the PrimeTrade.ai industry look */
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+}
